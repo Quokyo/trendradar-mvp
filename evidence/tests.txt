@@ -1,0 +1,54 @@
+test_T06_github_request_and_parse (test_trendradar.CollectorTests.test_T06_github_request_and_parse)
+T-06: сборщик GitHub формирует запрос за неделю и читает total_count. ... ok
+test_T07_stackoverflow_and_hn_parse (test_trendradar.CollectorTests.test_T07_stackoverflow_and_hn_parse)
+T-07: сборщики Stack Overflow (total) и Hacker News (nbHits). ... ok
+test_T08_unexpected_response (test_trendradar.CollectorTests.test_T08_unexpected_response)
+T-08: ответ без ожидаемого поля (например, превышен лимит) -> SourceError. ... ok
+test_T09_partial_failure_does_not_stop_collection (test_trendradar.CollectorTests.test_T09_partial_failure_does_not_stop_collection)
+T-09: отказ одного источника не прерывает сбор по остальным; ошибка в журнале. ... ok
+test_T10_upsert_idempotent (test_trendradar.CollectorTests.test_T10_upsert_idempotent)
+T-10: повторный сбор той же недели обновляет запись, а не дублирует её. ... ok
+test_T11_demo_deterministic (test_trendradar.CollectorTests.test_T11_demo_deterministic)
+T-11: демо-генератор детерминирован и неотрицателен. ... ok
+test_T25_github_pacing_includes_failures (test_trendradar.CollectorTests.test_T25_github_pacing_includes_failures) ... ok
+test_T12_end_to_end_alert (test_trendradar.PipelineTests.test_T12_end_to_end_alert)
+T-12: сквозной сценарий: отслеживание -> сбор недели -> пересчёт -> оповещение. ... ok
+test_T13_ranking_order_and_filters (test_trendradar.PipelineTests.test_T13_ranking_order_and_filters)
+T-13: рейтинг отсортирован по индексу, фильтры по категории и статусу работают. ... ok
+test_T14_add_technology_validation (test_trendradar.PipelineTests.test_T14_add_technology_validation)
+T-14: дубликат и пустые поля при добавлении технологии отклоняются. ... ok
+test_T23_failed_collection_keeps_previous_week (test_trendradar.PipelineTests.test_T23_failed_collection_keeps_previous_week)
+T-23: при полном отказе источников индекс считается по последней неделе с данными. ... ok
+test_T24_gap_and_mixed_origins (test_trendradar.PipelineTests.test_T24_gap_and_mixed_origins) ... ok
+test_T01_growth_formula (test_trendradar.TrendMathTests.test_T01_growth_formula)
+T-01: прирост G = (R - P) / (P + k). ... ok
+test_T02_weighted_index (test_trendradar.TrendMathTests.test_T02_weighted_index)
+T-02: индекс — взвешенное среднее приростов по источникам с данными. ... ok
+test_T03_short_series_ignored (test_trendradar.TrendMathTests.test_T03_short_series_ignored)
+T-03: источник с неполной историей (< 8 недель) не учитывается. ... ok
+test_T04_status_boundaries (test_trendradar.TrendMathTests.test_T04_status_boundaries)
+T-04: границы статусов. ... ok
+test_T05_week_helpers (test_trendradar.TrendMathTests.test_T05_week_helpers)
+T-05: последняя завершённая неделя начинается с понедельника. ... ok
+test_T15_dashboard_and_api (test_trendradar.WebTests.test_T15_dashboard_and_api)
+T-15: главная страница и API рейтинга доступны без входа. ... ok
+test_T16_series_api (test_trendradar.WebTests.test_T16_series_api)
+T-16: API временного ряда возвращает 26 недель по трём источникам; 404 для неизвестной. ... ok
+test_T17_registration_validation (test_trendradar.WebTests.test_T17_registration_validation)
+T-17: регистрация: короткий пароль и повторная почта отклоняются. ... ok
+test_T18_login (test_trendradar.WebTests.test_T18_login)
+T-18: вход с неверным паролем -> 401, с верным -> переход на главную. ... ok
+test_T19_watchlist_requires_login_and_validates (test_trendradar.WebTests.test_T19_watchlist_requires_login_and_validates)
+T-19: отслеживание доступно только после входа; порог вне диапазона отклоняется. ... ok
+test_T20_admin_access (test_trendradar.WebTests.test_T20_admin_access)
+T-20: обычная регистрация и явное локальное назначение администратора. ... ok
+test_T21_csv_export (test_trendradar.WebTests.test_T21_csv_export)
+T-21: экспорт рейтинга в CSV (UTF-8 с BOM, разделитель «;»). ... ok
+test_T22_open_redirect_blocked (test_trendradar.WebTests.test_T22_open_redirect_blocked)
+T-22: параметр next не позволяет перенаправить на внешний сайт. ... ok
+test_T26_watchlists_and_notifications_are_private (test_trendradar.WebTests.test_T26_watchlists_and_notifications_are_private) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 2.972s
+
+OK
