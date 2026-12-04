@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{{ url_for('web.index') }}">Рейтинг</a> / {{ t.category }}</p>
+<section class="hero">
+  <div>
+    <h1>{{ t.name }}</h1>
+    <p class="muted">Запрос: «{{ t.query }}» · тег Stack Overflow: {{ t.so_tag or "—" }}</p>
+  </div>
+  {% if snap %}
+  <div class="kpis">
+    <div class="kpi {{ 'up' if snap.trend_index is not none and snap.trend_index > 0 else 'down' }}"><span>{{ ('%+.1f%%'|format(snap.trend_index)) if snap.trend_index is not none else '—' }}</span>трендовый индекс</div>
+    <div class="kpi"><span class="pill s-{{ snap.status|replace(' ', '-') }}">{{ snap.status }}</span>статус</div>
+    <div class="kpi"><span>{{ '{:,}'.format(snap.popularity).replace(',', ' ') }}</span>упоминаний за 4 нед.</div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="cols">
+  <div class="card wide">
+    <div class="card-head"><h2>Динамика упоминаний по неделям</h2>
+      <select id="weeks"><option value="12">12 недель</option><option value="26" selected>26 недель</option><option value="52">52 недели</option></select></div>
+    <div id="chart" class="chart" data-slug="{{ t.slug }}"></div>
+  </div>
+  <div class="card">
+    <h2>Прирост по источникам</h2>
+    {% if snap %}
+    <table class="mini">
+      {% for code, src in sources.items() %}
+      <tr><td>{{ src.title }}<br><small class="muted">вес {{ src.weight }}</small></td>
+        <td class="num">{% if code in snap.growth %}<b class="{{ 'pos' if snap.growth[code] > 0 else 'neg' }}">{{ '%+.1f'|format(snap.growth[code]) }}%</b>{% else %}—{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    <h2 style="margin-top:18px">Отслеживать</h2>
+    {% if g.user %}
+    <form method="post" action="{{ url_for('web.watch_add') }}" class="stack">
+      <input type="hidden" name="tech_id" value="{{ t.id }}">
+      <label>Оповестить, когда индекс
+        <select name="direction">
+          <option value="up" {{ 'selected' if watch and watch.direction == 'up' }}>вырастет выше +</option>
+          <option value="down" {{ 'selected' if watch and watch.direction == 'down' }}>упадёт ниже −</option>
+        </select></label>
+      <label>Порог, %<input type="number" name="threshold" min="1" max="1000" step="1" value="{{ watch.threshold|int if watch else 30 }}" required></label>
+      <button class="btn">{{ 'Обновить порог' if watch else 'Добавить в отслеживание' }}</button>
+    </form>
+    {% else %}
+      <p class="muted"><a href="{{ url_for('web.login', next=request.path) }}">Войдите</a>, чтобы настроить оповещения.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const box = document.getElementById('chart');
+  const load = w => TR.loadSeries(box.dataset.slug, w).then(d => TR.lineChart(box, d.weeks, TR.sourceSeries(d)));
+  document.getElementById('weeks').addEventListener('change', e => load(e.target.value));
+  load(26);
+</script>
+{% endblock %}

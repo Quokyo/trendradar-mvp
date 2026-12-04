@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Отслеживание{% endblock %}
+{% block content %}
+<h1>Список отслеживания</h1>
+<div class="cols">
+  <div class="card wide">
+    <table class="grid">
+      <thead><tr><th>Технология</th><th>Условие оповещения</th><th class="num">Текущий индекс, %</th><th>Статус</th><th></th></tr></thead>
+      <tbody>
+      {% for w in items %}
+        <tr><td><a href="{{ url_for('web.tech', slug=w.slug) }}"><b>{{ w.name }}</b></a></td>
+          <td>{{ 'рост выше +' if w.direction == 'up' else 'падение ниже −' }}{{ w.threshold|int }}%</td>
+          <td class="num">{% if w.trend_index is not none %}<b class="{{ 'pos' if w.trend_index > 0 else 'neg' }}">{{ '%+.1f'|format(w.trend_index) }}</b>{% else %}—{% endif %}</td>
+          <td>{% if w.status %}<span class="pill s-{{ w.status|replace(' ', '-') }}">{{ w.status }}</span>{% endif %}</td>
+          <td><form method="post" action="{{ url_for('web.watch_delete', item_id=w.id) }}"><button class="link">Удалить</button></form></td></tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">Список пуст. Откройте карточку технологии и задайте порог оповещения.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Оповещения</h2>
+      {% if notes %}<form method="post" action="{{ url_for('web.notifications_read') }}"><button class="link">Отметить прочитанными</button></form>{% endif %}</div>
+    <ul class="notes" id="notifications">
+    {% for n in notes %}
+      <li class="{{ 'unread' if not n.is_read }}"><small class="muted">неделя {{ n.calc_week }}</small><br>
+        <a href="{{ url_for('web.tech', slug=n.slug) }}">{{ n.message }}</a></li>
+    {% else %}
+      <li class="empty">Оповещений пока нет — они формируются после очередного сбора данных.</li>
+    {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

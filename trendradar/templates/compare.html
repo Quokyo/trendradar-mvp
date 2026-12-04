@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Сравнение технологий{% endblock %}
+{% block content %}
+<h1>Сравнение технологий</h1>
+<p class="muted">Выберите до четырёх технологий. Сравнивается суммарное число упоминаний во всех источниках по неделям.</p>
+<form class="filters" method="get">
+  {% for i in range(4) %}
+  <select name="t"><option value="">—</option>
+    {% for t in techs %}<option value="{{ t.slug }}" {{ 'selected' if selected|length > i and selected[i] == t.slug }}>{{ t.name }}</option>{% endfor %}
+  </select>
+  {% endfor %}
+  <button class="btn">Сравнить</button>
+</form>
+<div class="card wide"><div id="cmp" class="chart"></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const slugs = {{ selected|tojson }};
+  const box = document.getElementById('cmp');
+  if (!slugs.length) { box.innerHTML = '<p class="empty">Технологии не выбраны</p>'; }
+  else Promise.all(slugs.map(s => TR.loadSeries(s, 52))).then(list => {
+    const series = list.map(d => ({
+      name: d.name,
+      values: d.weeks.map((_, i) => {
+        const counts = Object.values(d.sources).map(values => values[i]);
+        return counts.some(value => value == null) ? null : counts.reduce((sum, value) => sum + value, 0);
+      })
+    }));
+    TR.lineChart(box, list[0].weeks, series, {log: true});
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Рейтинг технологий{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Рейтинг IT-трендов</h1>
+    <p class="muted">Трендовый индекс — взвешенный прирост упоминаний за последние 4 недели относительно предыдущих 4 недель
+      по трём источникам. Неделя расчёта: <b>{{ summary.week or "—" }}</b>.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>{{ summary.total }}</span>технологий</div>
+    <div class="kpi up"><span>{{ summary.rising }}</span>растут</div>
+    <div class="kpi down"><span>{{ summary.falling }}</span>в спаде</div>
+  </div>
+</section>
+{% if summary.origin.get('demo') and not summary.origin.get('live') %}
+<div class="flash warn">Рейтинг построен на демонстрационных данных ({{ summary.origin.get('demo') }} записей). Реальные данные загружаются
+  командой <code>flask collect --mode live</code> или на странице «Данные».</div>
+{% endif %}
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Поиск технологии" value="{{ f.q or '' }}">
+  <select name="category"><option value="">Все категории</option>
+    {% for c in categories %}<option {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}</select>
+  <select name="status"><option value="">Все статусы</option>
+    {% for s in statuses %}<option {{ 'selected' if f.status == s }}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn">Применить</button>
+  <a class="btn ghost" href="{{ url_for('api.api_export') }}">Экспорт CSV</a>
+</form>
+<table class="grid" id="ranking">
+  <thead><tr><th>#</th><th>Технология</th><th>Категория</th><th class="num">Индекс, %</th><th>Статус</th>
+    <th class="num">GitHub</th><th class="num">Stack Overflow</th><th class="num">Hacker News</th><th class="num">Упоминаний / 4 нед.</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="muted">{{ loop.index }}</td>
+      <td><a href="{{ url_for('web.tech', slug=r.slug) }}"><b>{{ r.name }}</b></a></td>
+      <td class="muted">{{ r.category }}</td>
+      <td class="num">{% if r.trend_index is not none %}<b class="{{ 'pos' if r.trend_index > 0 else 'neg' if r.trend_index < 0 }}">{{ '%+.1f'|format(r.trend_index) }}</b>{% else %}—{% endif %}</td>
+      <td><span class="pill s-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span></td>
+      {% for src in ['github', 'stackoverflow', 'hackernews'] %}
+        <td class="num muted">{% if src in r.growth %}{{ '%+.0f'|format(r.growth[src]) }}%{% else %}—{% endif %}</td>
+      {% endfor %}
+      <td class="num">{{ '{:,}'.format(r.popularity).replace(',', ' ') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="empty">Нет данных. Выполните <code>flask seed-demo</code> или запустите сбор.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

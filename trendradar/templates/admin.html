@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Управление данными{% endblock %}
+{% block content %}
+<h1>Управление данными</h1>
+<p class="muted">Последняя неделя расчёта: <b>{{ week or "—" }}</b> · записей метрик: реальных {{ origin.get('live', 0) }}, демонстрационных {{ origin.get('demo', 0) }}</p>
+<div class="cols">
+  <div class="card">
+    <h2>Обновить данные</h2>
+    <p class="muted">Запускает конвейер: сбор → пересчёт трендового индекса → формирование оповещений.</p>
+    <form method="post" action="{{ url_for('web.admin_collect') }}" class="stack">
+      <label>Источник
+        <select name="mode">
+          <option value="demo">Демонстрационный генератор (без сети)</option>
+          <option value="live">Открытые API (GitHub, Stack Overflow, Hacker News)</option>
+        </select></label>
+      <label>Последних завершённых недель<input type="number" name="weeks" min="1" max="12" value="1"></label>
+      <button class="btn" id="run">Запустить сбор</button>
+    </form>
+    <p class="muted small">Режим live без токена GitHub ограничен 10 запросами в минуту: сбор одной недели по 24 технологиям занимает около 3 минут.</p>
+  </div>
+  <div class="card">
+    <h2>Добавить технологию</h2>
+    <form method="post" action="{{ url_for('web.admin_add_tech') }}" class="stack">
+      <label>Название<input name="name" maxlength="60" required></label>
+      <label>Категория<input name="category" list="cats" required><datalist id="cats">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</datalist></label>
+      <label>Поисковый запрос (GitHub, Hacker News)<input name="query" required></label>
+      <label>Тег Stack Overflow<input name="so_tag"></label>
+      <button class="btn">Добавить</button>
+    </form>
+  </div>
+</div>
+<div class="card wide">
+  <h2>Журнал сборов</h2>
+  <table class="grid">
+    <thead><tr><th>№</th><th>Режим</th><th>Начало</th><th>Окончание</th><th>Статус</th><th class="num">Записей</th><th>Ошибки</th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr><td>{{ r.id }}</td><td>{{ r.mode }}</td><td>{{ r.started_at }}</td><td>{{ r.finished_at or '' }}</td>
+        <td><span class="pill st-{{ r.status }}">{{ r.status }}</span></td><td class="num">{{ r.records }}</td>
+        <td class="muted small">{{ (r.errors or '')[:160] }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card wide">
+  <h2>Каталог ({{ techs|length }})</h2>
+  <p class="tags">{% for t in techs %}<a class="tag" href="{{ url_for('web.tech', slug=t.slug) }}">{{ t.name }}</a>{% endfor %}</p>
+</div>
+{% endblock %}
